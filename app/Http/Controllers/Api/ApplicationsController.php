@@ -2170,7 +2170,7 @@ class ApplicationsController extends Controller
 
     #[OA\Get(
         summary: 'Get application logs.',
-        description: 'Get application logs by UUID.',
+        description: 'Get application logs by UUID, including logs from the latest stopped container when it is still available.',
         path: '/applications/{uuid}/logs',
         operationId: 'get-application-logs-by-uuid',
         security: [
@@ -2253,13 +2253,6 @@ class ApplicationsController extends Controller
         }
 
         $container = $containers->first();
-
-        $status = getContainerStatus($application->destination->server, $container['Names']);
-        if ($status !== 'running') {
-            return response()->json([
-                'message' => 'Application is not running.',
-            ], 400);
-        }
 
         $lines = $request->query->get('lines', 100) ?: 100;
         $logs = getContainerLogs($application->destination->server, $container['ID'], $lines);
